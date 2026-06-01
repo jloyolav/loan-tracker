@@ -1,6 +1,17 @@
-import { Button, Flex, Heading, Spacer, Spinner, Text } from "@chakra-ui/react";
+import {
+  Box,
+  Button,
+  Circle,
+  Flex,
+  HStack,
+  Heading,
+  Spacer,
+  Spinner,
+  Text,
+} from "@chakra-ui/react";
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
+import { LuArrowLeft, LuUpload } from "react-icons/lu";
 import CreateTransactionForm from "../components/CreateTransactionForm";
 import CsvImportDialog from "../components/CsvImportDialog";
 import TransactionList from "../components/TransactionList";
@@ -18,10 +29,9 @@ import type {
   TransactionUpdate,
 } from "../types";
 import { formatCurrency } from "../utils/format";
-import { balanceColors, errorColors } from "@/utils/theme";
+import { brand, errorColors } from "@/utils/theme";
 
 export default function DebtorDetailPage() {
-  // Get the debtor ID from the URL with useParams (from react-router-dom)
   const { id } = useParams();
   const debtorId = Number(id);
 
@@ -32,9 +42,7 @@ export default function DebtorDetailPage() {
   const [formError, setFormError] = useState<string | null>(null);
   const [csvImportOpen, setCsvImportOpen] = useState(false);
 
-  // This effect fetches the debtor and transactions from the API and sets the state
   useEffect(() => {
-    //Parallel API calls
     Promise.all([getDebtor(debtorId), getTransactions(debtorId)])
       .then(([debtorData, transactionsData]) => {
         setDebtor(debtorData);
@@ -68,8 +76,6 @@ export default function DebtorDetailPage() {
     try {
       await deleteTransaction(debtorId, transaction.id);
       setTransactions((prev) => prev.filter((t) => t.id !== transaction.id));
-
-      // recover the total balance from API
       const updatedDebtor = await getDebtor(debtorId);
       setDebtor(updatedDebtor);
     } catch {
@@ -111,15 +117,12 @@ export default function DebtorDetailPage() {
     data: TransactionUpdate,
   ) {
     try {
-      // Persist the changes to the backend; receives the full updated transaction
       const updatedTransaction = await updateTransaction(
         debtorId,
         transaction.id,
         data,
       );
 
-      // Replace the old transaction and re-sort by occurred_on so the list
-      // stays ordered even if the date was changed
       setTransactions((prev) => {
         const replaced = prev.map((t) =>
           t.id === transaction.id ? updatedTransaction : t,
@@ -129,7 +132,6 @@ export default function DebtorDetailPage() {
         );
       });
 
-      // Re-fetch the debtor to get the updated balance, since amount or type may have changed
       const updatedDebtor = await getDebtor(debtorId);
       setDebtor(updatedDebtor);
 
@@ -139,44 +141,133 @@ export default function DebtorDetailPage() {
     }
   }
 
+  const initials = debtor?.name
+    .split(" ")
+    .slice(0, 2)
+    .map((word) => word[0]?.toUpperCase() ?? "")
+    .join("") ?? "";
+
   return (
     <>
       <Link to="/">
-        <Text color="teal.600" mb={4} display="block">
-          ← Back to debtors
-        </Text>
+        <HStack
+          gap={1.5}
+          mb={6}
+          color="text.muted"
+          _hover={{ color: "brand.primary" }}
+          transition="color 0.15s"
+          display="inline-flex"
+        >
+          <LuArrowLeft size={14} />
+          <Text fontSize="sm" fontWeight="500">Back to debtors</Text>
+        </HStack>
       </Link>
+
       {isLoading ? (
-        <Spinner />
+        <Flex justify="center" py={12}>
+          <Spinner color={brand.muted} size="lg" />
+        </Flex>
       ) : error || !debtor ? (
         <Text color={errorColors.text}>{error ?? "Debtor not found"}</Text>
       ) : (
         <>
-          {/** Header: name, total balance */}
-          <Flex mb={6}>
-            <Heading>{debtor.name}</Heading>
-            <Spacer />
-            <Text fontWeight="semibold" mr={2}>
-              Total Balance:
-            </Text>
-            <Text
-              fontWeight="semibold"
-              color={
-                debtor.balance >= 0
-                  ? balanceColors.positive
-                  : balanceColors.negative
-              }
-            >
-              {formatCurrency(debtor.balance)}
-            </Text>
-          </Flex>
+          {/** Debtor header with balance card */}
+          <Box
+            p={6}
+            borderRadius="2xl"
+            mb={6}
+            style={{ background: brand.headerGradient }}
+            boxShadow={brand.headerShadow}
+            position="relative"
+            overflow="hidden"
+          >
+            <Box
+              position="absolute"
+              top="-30px"
+              right="-30px"
+              w="120px"
+              h="120px"
+              borderRadius="full"
+              opacity={0.08}
+              bg="white"
+            />
+            <Box
+              position="absolute"
+              bottom="-20px"
+              right="60px"
+              w="80px"
+              h="80px"
+              borderRadius="full"
+              opacity={0.06}
+              bg="white"
+            />
 
-          <Flex justify="flex-end" mb={2}>
+            <Flex align="center" gap={4} position="relative">
+              <Circle
+                size={14}
+                bg={brand.onGradientAvatarBg}
+                flexShrink={0}
+                borderWidth="2px"
+                borderColor={brand.onGradientAvatarBorder}
+              >
+                <Text color="white" fontSize="lg" fontWeight="800">
+                  {initials || "?"}
+                </Text>
+              </Circle>
+              <Box>
+                <Text color={brand.onGradientSubtleText} fontSize="xs" fontWeight="500" mb={0.5}>
+                  Debtor
+                </Text>
+                <Heading
+                  color="white"
+                  fontWeight="800"
+                  letterSpacing="-0.5px"
+                  size="lg"
+                >
+                  {debtor.name}
+                </Heading>
+              </Box>
+              <Spacer />
+              <Box textAlign="right">
+                <Text color={brand.onGradientSubtleText} fontSize="xs" fontWeight="500" mb={0.5}>
+                  Total Balance
+                </Text>
+                <Text
+                  color={debtor.balance < 0 ? brand.onGradientBalanceNegative : brand.onGradientBalancePositive}
+                  fontSize="2xl"
+                  fontWeight="800"
+                  letterSpacing="-0.5px"
+                >
+                  {formatCurrency(debtor.balance)}
+                </Text>
+              </Box>
+            </Flex>
+          </Box>
+
+          {/** Transactions section */}
+          <Flex align="center" mb={4}>
+            <Box>
+              <Text fontWeight="700" color="text.body">
+                Transactions
+              </Text>
+              <Text fontSize="xs" color="text.subtle">
+                {transactions.length} record{transactions.length !== 1 ? "s" : ""}
+              </Text>
+            </Box>
+            <Spacer />
             <Button
               variant="outline"
-              colorPalette="teal"
+              size="sm"
+              borderRadius="lg"
+              borderColor="surface.inputBorder"
+              color="text.label"
+              _hover={{ borderColor: "brand.primary", color: "brand.primary", bg: "brand.subtleBg" }}
+              fontSize="xs"
+              fontWeight="600"
+              gap={1.5}
               onClick={() => setCsvImportOpen(true)}
             >
+              <LuUpload size={12} />
               Import CSV
             </Button>
           </Flex>
@@ -191,12 +282,11 @@ export default function DebtorDetailPage() {
           />
 
           {formError && (
-            <Text color={errorColors.text} mb={4}>
+            <Text color={errorColors.text} mb={4} fontSize="sm">
               {formError}
             </Text>
           )}
 
-          {/** Transaction list */}
           {transactions.length > 0 ? (
             <TransactionList
               transactions={transactions}
@@ -204,7 +294,14 @@ export default function DebtorDetailPage() {
               onDelete={handleDeleteTransaction}
             />
           ) : (
-            <Text>No transactions found</Text>
+            <Box
+              py={10}
+              textAlign="center"
+              color="text.faint"
+            >
+              <Text fontSize="xl" mb={2}>📋</Text>
+              <Text fontSize="sm">No transactions yet. Add one above.</Text>
+            </Box>
           )}
         </>
       )}

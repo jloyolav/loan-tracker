@@ -15,13 +15,21 @@ import { useState } from "react";
 import { LuCheck, LuPencil, LuTrash2, LuX } from "react-icons/lu";
 import type { Transaction, TransactionUpdate } from "../types";
 import { formatCurrency, formatDate } from "../utils/format";
-import { transactionColors } from "../utils/theme";
+import { brand, errorColors, transactionColors } from "../utils/theme";
 
 interface Props {
   transaction: Transaction;
   onEdit?: (data: TransactionUpdate) => void;
   onDelete?: () => void;
 }
+
+const inputStyles = {
+  borderRadius: "md",
+  borderColor: "surface.inputBorder",
+  bg: "surface.inputBg",
+  _focus: { borderColor: brand.focusBorder, boxShadow: brand.focusRingTight },
+  fontSize: "sm",
+} as const
 
 export default function TransactionRow({
   transaction,
@@ -41,8 +49,6 @@ export default function TransactionRow({
   );
 
   function handleEditStart() {
-    // Reset to current transaction values each time editing begins,
-    // so discarding changes always restores the last saved state.
     setEditedTransaction({
       amount: transaction.amount,
       occurred_on: transaction.occurred_on,
@@ -66,13 +72,13 @@ export default function TransactionRow({
     onDelete?.();
   }
 
-  const editColor = isLoan
-    ? transactionColors.loan.text
-    : transactionColors.payment.text;
-
   return (
-    <Table.Row>
-      <Table.Cell>
+    <Table.Row
+      bg="surface.card"
+      _hover={{ bg: "surface.hoverBg" }}
+      transition="background 0.12s"
+    >
+      <Table.Cell py={3}>
         {editing ? (
           <Input
             type="date"
@@ -84,12 +90,15 @@ export default function TransactionRow({
                 occurred_on: e.target.value,
               }))
             }
+            {...inputStyles}
           />
         ) : (
-          formatDate(transaction.occurred_on)
+          <Text fontSize="sm" color="text.paragraph">
+            {formatDate(transaction.occurred_on)}
+          </Text>
         )}
       </Table.Cell>
-      <Table.Cell>
+      <Table.Cell py={3}>
         {editing ? (
           <NativeSelect.Root size="sm">
             <NativeSelect.Field
@@ -100,6 +109,7 @@ export default function TransactionRow({
                   type: e.target.value as "loan" | "payment",
                 }))
               }
+              style={{ borderRadius: "6px", fontSize: "14px" }}
             >
               <option value="loan">Loan</option>
               <option value="payment">Payment</option>
@@ -113,12 +123,17 @@ export default function TransactionRow({
                 ? transactionColors.loan.palette
                 : transactionColors.payment.palette
             }
+            borderRadius="full"
+            px={2.5}
+            py={0.5}
+            fontSize="xs"
+            fontWeight="600"
           >
             {isLoan ? "Loan" : "Payment"}
           </Badge>
         )}
       </Table.Cell>
-      <Table.Cell>
+      <Table.Cell py={3}>
         {editing ? (
           <Input
             size="sm"
@@ -130,14 +145,15 @@ export default function TransactionRow({
                 notes: e.target.value || undefined,
               }))
             }
+            {...inputStyles}
           />
         ) : (
-          <Text color="fg.muted" fontSize="sm">
+          <Text color="text.subtle" fontSize="sm">
             {transaction.notes ?? "—"}
           </Text>
         )}
       </Table.Cell>
-      <Table.Cell textAlign="right">
+      <Table.Cell textAlign="right" py={3}>
         {editing ? (
           <Input
             type="number"
@@ -151,16 +167,21 @@ export default function TransactionRow({
                 amount: parseFloat(e.target.value) || 0,
               }))
             }
+            {...inputStyles}
           />
         ) : (
-          <Text color={editColor} fontWeight="medium">
+          <Text
+            color={isLoan ? transactionColors.loan.text : transactionColors.payment.text}
+            fontWeight="700"
+            fontSize="sm"
+          >
             {isLoan ? "-" : "+"}
             {formatCurrency(transaction.amount)}
           </Text>
         )}
       </Table.Cell>
-      <Table.Cell>
-        <HStack justify="flex-end" gap={1}>
+      <Table.Cell py={3}>
+        <HStack justify="flex-end" gap={0.5}>
           {editing ? (
             <>
               <IconButton
@@ -170,6 +191,7 @@ export default function TransactionRow({
                 colorPalette="green"
                 onClick={handleEditSave}
                 disabled={!onEdit}
+                borderRadius="md"
               >
                 <LuCheck />
               </IconButton>
@@ -178,6 +200,7 @@ export default function TransactionRow({
                 variant="ghost"
                 size="sm"
                 onClick={handleEditCancel}
+                borderRadius="md"
               >
                 <LuX />
               </IconButton>
@@ -188,8 +211,11 @@ export default function TransactionRow({
                 aria-label="Edit transaction"
                 variant="ghost"
                 size="sm"
+                color="text.faint"
+                _hover={{ color: "brand.primary", bg: "brand.subtleBg" }}
                 onClick={handleEditStart}
                 disabled={!onEdit}
+                borderRadius="md"
               >
                 <LuPencil />
               </IconButton>
@@ -197,9 +223,11 @@ export default function TransactionRow({
                 aria-label="Delete transaction"
                 variant="ghost"
                 size="sm"
-                colorPalette="red"
+                color="text.faint"
+                _hover={{ color: errorColors.text, bg: errorColors.subtleBg }}
                 onClick={() => setConfirmationDialogOpen(true)}
                 disabled={!onDelete}
+                borderRadius="md"
               >
                 <LuTrash2 />
               </IconButton>
@@ -215,25 +243,32 @@ export default function TransactionRow({
           <Portal>
             <Dialog.Backdrop />
             <Dialog.Positioner>
-              <Dialog.Content>
+              <Dialog.Content borderRadius="2xl">
                 <Dialog.Header>
-                  <Dialog.Title>Delete transaction</Dialog.Title>
+                  <Dialog.Title fontWeight="700">Delete transaction</Dialog.Title>
                 </Dialog.Header>
                 <Dialog.Body>
-                  <Text>
+                  <Text fontSize="sm" color="text.label">
                     Are you sure you want to delete this transaction? This
                     action cannot be undone.
                   </Text>
                 </Dialog.Body>
                 <Dialog.Footer>
-                  <Box display="flex" gap={3} justifyContent="flex-end">
+                  <Box display="flex" gap={2} justifyContent="flex-end">
                     <Button
                       variant="outline"
+                      size="sm"
+                      borderRadius="lg"
                       onClick={() => setConfirmationDialogOpen(false)}
                     >
                       Cancel
                     </Button>
-                    <Button colorPalette="red" onClick={handleDeleteConfirmed}>
+                    <Button
+                      colorPalette="red"
+                      size="sm"
+                      borderRadius="lg"
+                      onClick={handleDeleteConfirmed}
+                    >
                       Delete
                     </Button>
                   </Box>
