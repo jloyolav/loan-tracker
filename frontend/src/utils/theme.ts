@@ -40,8 +40,16 @@ export const brand = {
 // ─── Semantic colors ───────────────────────────────────────────────────────────
 // Fixed regardless of BRAND — transaction types, balance sign, error states.
 export const transactionColors = {
-  loan: { palette: "red", text: "red.500" },
-  payment: { palette: "teal", text: "teal.600" },
+  loan: {
+    palette: "red",
+    text: "red.500",
+    gradient: "linear-gradient(to right, #ff4668, #d42bf2)",
+  },
+  payment: {
+    palette: "teal",
+    text: "teal.600",
+    gradient: "linear-gradient(to right, #94dd18, #009460)",
+  },
 } as const
 
 export const balanceColors = {

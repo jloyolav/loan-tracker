@@ -14,7 +14,7 @@ const inputStyles = {
   bg: "surface.inputBg",
   _focus: { borderColor: brand.focusBorder, boxShadow: brand.focusRing },
   fontSize: "sm",
-} as const
+} as const;
 
 export default function CreateTransactionForm({ onSubmit }: Props) {
   const [amount, setAmount] = useState("");
@@ -82,8 +82,15 @@ export default function CreateTransactionForm({ onSubmit }: Props) {
           <Button
             type="button"
             flex={1}
-            colorPalette={transactionColors.loan.palette}
-            variant={type === "loan" ? "solid" : "outline"}
+            background={
+              type === "loan" ? transactionColors.loan.gradient : "transparent"
+            }
+            color={type === "loan" ? "white" : transactionColors.loan.text}
+            borderWidth="1px"
+            borderColor={
+              type === "loan" ? "transparent" : transactionColors.loan.text
+            }
+            _hover={{ opacity: 0.85 }}
             onClick={() => setType("loan")}
             aria-label="Loan"
             borderRadius="lg"
@@ -95,8 +102,21 @@ export default function CreateTransactionForm({ onSubmit }: Props) {
           <Button
             type="button"
             flex={1}
-            colorPalette={transactionColors.payment.palette}
-            variant={type === "payment" ? "solid" : "outline"}
+            background={
+              type === "payment"
+                ? transactionColors.payment.gradient
+                : "transparent"
+            }
+            color={
+              type === "payment" ? "white" : transactionColors.payment.text
+            }
+            borderWidth="1px"
+            borderColor={
+              type === "payment"
+                ? "transparent"
+                : transactionColors.payment.text
+            }
+            _hover={{ opacity: 0.85 }}
             onClick={() => setType("payment")}
             aria-label="Payment"
             borderRadius="lg"
