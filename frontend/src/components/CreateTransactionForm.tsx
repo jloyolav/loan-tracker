@@ -72,63 +72,70 @@ export default function CreateTransactionForm({ onSubmit }: Props) {
             {...inputStyles}
           />
         </Flex>
-        <Input
-          placeholder="Note (optional)"
-          value={notes}
-          onChange={(e) => setNotes(e.target.value)}
-          {...inputStyles}
-        />
         <Flex gap={2}>
-          <Button
-            type="button"
-            flex={1}
+          <Box
+            position="relative"
+            flexShrink={0}
+            w="140px"
+            h="10"
+            borderRadius="full"
             background={
-              type === "loan" ? transactionColors.loan.gradient : "transparent"
+              type === "loan"
+                ? transactionColors.loan.gradient
+                : transactionColors.payment.gradient
             }
-            color={type === "loan" ? "white" : transactionColors.loan.text}
-            borderWidth="1px"
-            borderColor={
-              type === "loan" ? "transparent" : transactionColors.loan.text
-            }
-            _hover={{ opacity: 0.85 }}
-            onClick={() => setType("loan")}
-            aria-label="Loan"
-            borderRadius="lg"
-            fontSize="sm"
-            fontWeight="600"
+            cursor="pointer"
+            onClick={() => setType(type === "loan" ? "payment" : "loan")}
+            style={{ transition: "background 0.3s ease" }}
           >
-            <GiPayMoney /> Loan
-          </Button>
-          <Button
-            type="button"
-            flex={1}
-            background={
-              type === "payment"
-                ? transactionColors.payment.gradient
-                : "transparent"
-            }
-            color={
-              type === "payment" ? "white" : transactionColors.payment.text
-            }
-            borderWidth="1px"
-            borderColor={
-              type === "payment"
-                ? "transparent"
-                : transactionColors.payment.text
-            }
-            _hover={{ opacity: 0.85 }}
-            onClick={() => setType("payment")}
-            aria-label="Payment"
-            borderRadius="lg"
-            fontSize="sm"
-            fontWeight="600"
-          >
-            <GiReceiveMoney /> Payment
-          </Button>
+            <Box
+              position="absolute"
+              top="4px"
+              w="32px"
+              h="32px"
+              borderRadius="full"
+              bg="white"
+              boxShadow="0 1px 4px rgba(0,0,0,0.25)"
+              left={type === "loan" ? "4px" : "calc(100% - 36px)"}
+              zIndex={1}
+              style={{ transition: "left 0.3s ease" }}
+            />
+            <Flex
+              position="absolute"
+              top="0"
+              left={type === "payment" ? "12px" : undefined}
+              right={type === "loan" ? "12px" : undefined}
+              h="100%"
+              align="center"
+              gap={1.5}
+              color="white"
+              fontSize="sm"
+              fontWeight="600"
+              zIndex={2}
+            >
+              {type === "loan" ? (
+                <>
+                  <GiPayMoney /> Loan
+                </>
+              ) : (
+                <>
+                  <GiReceiveMoney /> Payment
+                </>
+              )}
+            </Flex>
+          </Box>
+          <Input
+            placeholder="Note (optional)"
+            value={notes}
+            onChange={(e) => setNotes(e.target.value)}
+            {...inputStyles}
+          />
+        </Flex>
+        <Flex justify="flex-end">
           <Button
             type="submit"
             colorPalette={brand.palette}
-            width="40%"
+            w={{ base: "30%", md: "20%" }}
             borderRadius="lg"
             fontSize="sm"
             fontWeight="600"
