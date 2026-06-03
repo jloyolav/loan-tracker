@@ -59,7 +59,7 @@ export default function CreateTransactionForm({ onSubmit }: Props) {
           <Input
             type="number"
             placeholder="Amount"
-            min={0.01}
+            min={1}
             step={1}
             value={amount}
             onChange={(e) => setAmount(e.target.value)}
