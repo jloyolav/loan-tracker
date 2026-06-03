@@ -16,7 +16,7 @@ import {
   buildImportPreview,
   type CsvImportPreviewRow,
 } from "../utils/csvImport";
-import { errorColors, transactionColors } from "@/utils/theme";
+import { brand, errorColors, transactionColors } from "@/utils/theme";
 
 interface Props {
   open: boolean;
@@ -289,7 +289,7 @@ export default function CsvImportDialog({
                   Cancel
                 </Button>
                 <Button
-                  colorPalette="teal"
+                  colorPalette={brand.palette}
                   onClick={handleImport}
                   disabled={readyCount === 0 || isImporting}
                 >
