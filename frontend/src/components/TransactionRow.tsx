@@ -19,8 +19,8 @@ import { brand, errorColors, transactionColors } from "../utils/theme";
 
 interface Props {
   transaction: Transaction;
-  onEdit?: (data: TransactionUpdate) => void;
-  onDelete?: () => void;
+  onEdit?: (data: TransactionUpdate) => Promise<void>;
+  onDelete?: () => Promise<void>;
 }
 
 const inputStyles = {
@@ -39,6 +39,8 @@ export default function TransactionRow({
   const isLoan = transaction.type === "loan";
   const [confirmationDialogOpen, setConfirmationDialogOpen] = useState(false);
   const [editing, setEditing] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
   const [editedTransaction, setEditedTransaction] = useState<TransactionUpdate>(
     {
       amount: transaction.amount,
@@ -62,14 +64,24 @@ export default function TransactionRow({
     setEditing(false);
   }
 
-  function handleEditSave() {
-    onEdit?.(editedTransaction);
-    setEditing(false);
+  async function handleEditSave() {
+    setIsSaving(true);
+    try {
+      await onEdit?.(editedTransaction);
+      setEditing(false);
+    } finally {
+      setIsSaving(false);
+    }
   }
 
-  function handleDeleteConfirmed() {
-    setConfirmationDialogOpen(false);
-    onDelete?.();
+  async function handleDeleteConfirmed() {
+    setIsDeleting(true);
+    try {
+      await onDelete?.();
+    } finally {
+      setIsDeleting(false);
+      setConfirmationDialogOpen(false);
+    }
   }
 
   return (
@@ -190,7 +202,7 @@ export default function TransactionRow({
                 size="sm"
                 colorPalette="green"
                 onClick={handleEditSave}
-                disabled={!onEdit}
+                disabled={!onEdit || isSaving}
                 borderRadius="md"
               >
                 <LuCheck />
@@ -268,6 +280,7 @@ export default function TransactionRow({
                       size="sm"
                       borderRadius="lg"
                       onClick={handleDeleteConfirmed}
+                      disabled={isDeleting}
                     >
                       Delete
                     </Button>

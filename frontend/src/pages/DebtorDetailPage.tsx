@@ -66,9 +66,12 @@ export default function DebtorDetailPage() {
         );
         return [...prev.slice(0, idx), newTransaction, ...prev.slice(idx)];
       });
+      const updatedDebtor = await getDebtor(debtorId);
+      setDebtor(updatedDebtor);
       setFormError(null);
-    } catch {
+    } catch (error) {
       setFormError("Failed to add transaction. Please try again.");
+      throw error;
     }
   }
 
@@ -136,8 +139,9 @@ export default function DebtorDetailPage() {
       setDebtor(updatedDebtor);
 
       setFormError(null);
-    } catch {
+    } catch (error) {
       setFormError("Failed to update transaction. Please try again.");
+      throw error;
     }
   }
 
@@ -229,17 +233,34 @@ export default function DebtorDetailPage() {
               </Box>
               <Spacer />
               <Box textAlign="right">
-                <Text color={brand.onGradientSubtleText} fontSize="xs" fontWeight="500" mb={0.5}>
-                  Total Balance
-                </Text>
-                <Text
-                  color={debtor.balance < 0 ? brand.onGradientBalanceNegative : brand.onGradientBalancePositive}
-                  fontSize="2xl"
-                  fontWeight="800"
-                  letterSpacing="-0.5px"
-                >
-                  {formatCurrency(debtor.balance)}
-                </Text>
+                {debtor.balance === 0 ? (
+                  <Text
+                    color={brand.onGradientBalanceNeutral}
+                    fontSize="sm"
+                    fontWeight="600"
+                  >
+                    No pending debt
+                  </Text>
+                ) : (
+                  <>
+                    <Text
+                      color={debtor.balance < 0 ? brand.onGradientBalanceOwes : brand.onGradientBalanceYouOwe}
+                      fontSize="xs"
+                      fontWeight="500"
+                      mb={0.5}
+                    >
+                      {debtor.balance < 0 ? "Owes you" : "You owe"}
+                    </Text>
+                    <Text
+                      color={debtor.balance < 0 ? brand.onGradientBalanceOwes : brand.onGradientBalanceYouOwe}
+                      fontSize="2xl"
+                      fontWeight="800"
+                      letterSpacing="-0.5px"
+                    >
+                      {formatCurrency(Math.abs(debtor.balance))}
+                    </Text>
+                  </>
+                )}
               </Box>
             </Flex>
           </Box>
@@ -300,7 +321,7 @@ export default function DebtorDetailPage() {
               color="text.faint"
             >
               <Text fontSize="xl" mb={2}>📋</Text>
-              <Text fontSize="sm">No transactions yet. Add one above.</Text>
+              <Text fontSize="sm">No transactions yet. Add the first one above.</Text>
             </Box>
           )}
         </>

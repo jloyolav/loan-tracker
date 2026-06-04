@@ -5,7 +5,7 @@ import type { TransactionCreate } from "../types";
 import { brand, transactionColors } from "../utils/theme";
 
 interface Props {
-  onSubmit: (data: TransactionCreate) => void;
+  onSubmit: (data: TransactionCreate) => Promise<void>;
 }
 
 const inputStyles = {
@@ -16,27 +16,42 @@ const inputStyles = {
   fontSize: "sm",
 } as const;
 
+const TODAY = () => new Date().toISOString().split("T")[0];
+
 export default function CreateTransactionForm({ onSubmit }: Props) {
   const [amount, setAmount] = useState("");
-  const [occurredOn, setOccurredOn] = useState(
-    new Date().toISOString().split("T")[0],
-  );
+  const [occurredOn, setOccurredOn] = useState(TODAY);
   const [type, setType] = useState<"loan" | "payment">("loan");
   const [notes, setNotes] = useState("");
+  const [amountError, setAmountError] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  function handleSubmit(e: React.FormEvent) {
+  async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (!amount || !occurredOn) return;
-    onSubmit({
-      amount: parseFloat(amount),
-      occurred_on: occurredOn,
-      type,
-      notes: notes || undefined,
-    });
-    setAmount("");
-    setOccurredOn("");
-    setType("loan");
-    setNotes("");
+    const parsedAmount = parseFloat(amount);
+    if (!amount || parsedAmount <= 0) {
+      setAmountError("Amount must be greater than 0");
+      return;
+    }
+    if (!occurredOn) return;
+    setAmountError(null);
+    setIsSubmitting(true);
+    try {
+      await onSubmit({
+        amount: parsedAmount,
+        occurred_on: occurredOn,
+        type,
+        notes: notes || undefined,
+      });
+      setAmount("");
+      setOccurredOn(TODAY());
+      setType("loan");
+      setNotes("");
+    } catch {
+      // parent handles error display
+    } finally {
+      setIsSubmitting(false);
+    }
   }
 
   return (
@@ -55,18 +70,27 @@ export default function CreateTransactionForm({ onSubmit }: Props) {
         Add transaction
       </Text>
       <Stack gap={2.5}>
-        <Flex gap={2}>
-          <Input
-            type="number"
-            placeholder="Amount"
-            min={1}
-            step={1}
-            value={amount}
-            onChange={(e) => setAmount(e.target.value)}
-            {...inputStyles}
-          />
+        <Flex gap={2} align="flex-start">
+          <Box flex={1}>
+            <Input
+              type="number"
+              placeholder="Amount"
+              min={1}
+              step={1}
+              value={amount}
+              onChange={(e) => { setAmount(e.target.value); setAmountError(null); }}
+              borderColor={amountError ? "red.400" : "surface.inputBorder"}
+              {...inputStyles}
+            />
+            {amountError && (
+              <Text fontSize="xs" color="red.500" mt={1}>
+                {amountError}
+              </Text>
+            )}
+          </Box>
           <Input
             type="date"
+            flex={1}
             value={occurredOn}
             onChange={(e) => setOccurredOn(e.target.value)}
             {...inputStyles}
@@ -139,6 +163,7 @@ export default function CreateTransactionForm({ onSubmit }: Props) {
             borderRadius="lg"
             fontSize="sm"
             fontWeight="600"
+            disabled={isSubmitting}
           >
             Add
           </Button>

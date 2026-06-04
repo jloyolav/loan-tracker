@@ -5,8 +5,8 @@ import TransactionRow from "./TransactionRow";
 
 interface Props {
   transactions: Transaction[];
-  onEdit?: (transaction: Transaction, data: TransactionUpdate) => void;
-  onDelete?: (transaction: Transaction) => void;
+  onEdit?: (transaction: Transaction, data: TransactionUpdate) => Promise<void>;
+  onDelete?: (transaction: Transaction) => Promise<void>;
 }
 
 export default function TransactionList({ transactions, onEdit, onDelete }: Props) {

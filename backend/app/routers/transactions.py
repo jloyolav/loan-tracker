@@ -1,5 +1,4 @@
 from datetime import date, datetime
-from decimal import Decimal
 from typing import Annotated, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, status
@@ -13,7 +12,7 @@ router = APIRouter(tags=["transactions"])
 
 
 class TransactionCreate(SQLModel):
-    amount: Decimal = Field(gt=0)
+    amount: int = Field(gt=0)
     occurred_on: date
     type: TransactionType
     notes: Optional[str] = None
@@ -32,7 +31,7 @@ class TransactionRead(SQLModel):
 
 
 class TransactionUpdate(SQLModel):
-    amount: Decimal = Field(gt=0)
+    amount: int = Field(gt=0)
     occurred_on: date
     type: TransactionType
     notes: Optional[str] = None

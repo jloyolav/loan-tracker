@@ -1,11 +1,10 @@
 from __future__ import annotations
 
 from datetime import date, datetime, timezone
-from decimal import Decimal
 from enum import Enum
 from typing import Optional
 
-from sqlalchemy import CheckConstraint, Column, DateTime, Enum as SQLEnum, ForeignKey, Numeric, String
+from sqlalchemy import CheckConstraint, Column, DateTime, Enum as SQLEnum, ForeignKey, Integer, String
 from sqlmodel import Field, Relationship, SQLModel
 
 
@@ -33,8 +32,8 @@ class Transaction(SQLModel, table=True):
     debtor_id: int = Field(
         sa_column=Column(ForeignKey("debtor.id", ondelete="CASCADE"), nullable=False),
     )
-    amount: Decimal = Field(
-        sa_column=Column(Numeric(12, 2), nullable=False),
+    amount: int = Field(
+        sa_column=Column(Integer(), nullable=False),
     )
     occurred_on: date = Field(nullable=False)
     type: TransactionType = Field(

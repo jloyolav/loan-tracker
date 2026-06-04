@@ -17,8 +17,9 @@ export const brand = {
   onGradientSubtleText: "rgba(255,255,255,0.75)",
   onGradientAvatarBg: "rgba(255,255,255,0.2)",
   onGradientAvatarBorder: "rgba(255,255,255,0.3)",
-  onGradientBalancePositive: "#6EE7B7",
-  onGradientBalanceNegative: "#FCA5A5",
+  onGradientBalanceOwes: "#FCA5A5",    // debtor owes you (positive balance) — warning red
+  onGradientBalanceYouOwe: "#6EE7B7", // you owe them (negative balance) — reassuring green
+  onGradientBalanceNeutral: "rgba(255,255,255,0.85)",
 
   // CSS gradients — hex values are brand purple; update manually when BRAND changes
   logoGradient: "linear-gradient(135deg, #7C3AED 0%, #4F46E5 100%)",
